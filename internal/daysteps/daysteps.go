@@ -21,16 +21,24 @@ func (ds *DaySteps) Parse(datastring string) (err error) {
 	parts := strings.Split(datastring, ",")
 
 	if len(parts) != 2 {
-		return errors.New("Ошибка формата")
+		return errors.New("invalid format")
 	}
 
 	steps, err := strconv.Atoi(parts[0])
 	if err != nil {
-		return errors.New("Ошибка шагов")
+		return err
 	}
 	duration, err := time.ParseDuration(parts[1])
 	if err != nil {
-		return errors.New("Ошибка длительности")
+		return err
+	}
+
+	if steps <= 0 {
+		return errors.New("invalid steps")
+	}
+
+	if duration <= 0 {
+		return errors.New("invalid duration")
 	}
 
 	ds.Steps = steps

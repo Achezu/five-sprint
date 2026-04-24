@@ -22,17 +22,25 @@ func (t *Training) Parse(datastring string) (err error) {
 	parts := strings.Split(datastring, ",")
 
 	if len(parts) != 3 {
-		return errors.New("Ошибка формата")
+		return errors.New("invalid format")
 	}
 
 	steps, err := strconv.Atoi(parts[0])
 	if err != nil {
-		return errors.New("Ошибка шагов")
+		return err
 	}
 
 	duration, err := time.ParseDuration(parts[2])
 	if err != nil {
-		return errors.New("Ошибка длительности")
+		return err
+	}
+
+	if steps <= 0 {
+		return errors.New("invalid steps")
+	}
+
+	if duration <= 0 {
+		return errors.New("invalid duration")
 	}
 
 	t.Steps = steps
@@ -55,7 +63,7 @@ func (t Training) ActionInfo() (string, error) {
 	case "Ходьба":
 		calories, err = spentenergy.WalkingSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
 	default:
-		return "", errors.New("Неизвестный тип тренировки")
+		return "", errors.New("unknown training type")
 	}
 
 	if err != nil {
